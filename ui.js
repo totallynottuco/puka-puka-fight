@@ -210,7 +210,10 @@ for(const [index,layout] of challengeLayouts.entries()){
 function loadOpening(){
   const value=stageSelect.value;
   const seat=Number(el('seat').value);
-  if(value.startsWith(challengePrefix)){
+  if(value.startsWith('original-')){
+    const layout=originalChallenges.find(item=>'original-'+item.slug===value);
+    startingPosition=Game.positionForSeat(layout,seat);
+  } else if(value.startsWith(challengePrefix)){
     const layout=challengeLayouts[Number(value.slice(challengePrefix.length))];
     startingPosition=Game.positionForSeat(layout,seat);
   } else {
@@ -221,7 +224,7 @@ function loadOpening(){
 }
 stageSelect.onchange=loadOpening;
 el('seat').onchange=()=>{
-  if(Number(stageSelect.value) || stageSelect.value.startsWith(challengePrefix)) return loadOpening();
+  if(Number(stageSelect.value) || stageSelect.value.startsWith(challengePrefix) || stageSelect.value.startsWith('original-')) return loadOpening();
   lastReply='';advisedState=null;selected=null;render();
 };
 function render() {
@@ -230,9 +233,12 @@ function render() {
   const large=s.board.length===16;
   const opening=normalOpenings[Number(stageSelect.value)-1];
   const info=el('boardInfo');
-  info.hidden=!hints.checked || (!opening && !stageSelect.value.startsWith(challengePrefix));
+  const original=originalChallenges.find(item=>'original-'+item.slug===stageSelect.value);
+  info.hidden=!hints.checked || (!original && !opening && !stageSelect.value.startsWith(challengePrefix));
   if(info.hidden)info.textContent='';
-  else if(opening){
+  else if(original){
+    info.textContent='Opening · Blue mate in '+original.mates[rotated()?1:0];
+  } else if(opening){
     const line=rotated()?opening.second:opening.first;
     info.textContent='Opening · '+verdict(line)+' · '+
       (rotated()?'After Orange plays '+openingMove(line.opponent,true)+': ':'')+

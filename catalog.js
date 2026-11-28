@@ -53,6 +53,17 @@ const challengeLayouts = [
   {"board":[2,0,0,-4,1,0,0,-3,3,0,0,-1,4,0,0,-2],"hand":[[],[]],"entries":["63-01","63-02","63-03","64-01","64-02","64-03","65-01","65-02","65-03","78-01","78-02","78-03","79-01","79-02","79-03","80-01","80-02","80-03","82-01","82-02","82-03"]},
 ];
 if(typeof module!=='undefined')module.exports=challengeLayouts;
+
+// Blue's forced mate length when moving first and second, respectively.
+const originalChallenges=[
+  {"slug":"golden-corner","title":"Golden Corner","difficulty":"Beginner","board":[0,4,0,-1,3,0,-2,0,0,0,1,0,0,0,0,5],"hand":[[2,3],[]],"mates":[2,1]},
+  {"slug":"whale-crossing","title":"Whale Crossing","difficulty":"Beginner","board":[0,0,0,0,2,1,4,2,-3,0,0,0,0,0,-3,-1],"hand":[[4],[]],"mates":[2,2]},
+  {"slug":"twin-reserves","title":"Twin Reserves","difficulty":"Medium","board":[2,0,0,0,1,0,0,-1,0,3,0,0,0,-2,3,0],"hand":[[4],[4]],"mates":[6,6]},
+  {"slug":"dolphin-channel","title":"Dolphin Channel","difficulty":"Medium","board":[1,3,0,-1,0,0,0,0,2,-4,-2,0,0,4,3,0],"hand":[[],[]],"mates":[6,9]},
+  {"slug":"outer-reef","title":"Outer Reef","difficulty":"Hard","board":[-4,0,-1,2,1,0,0,-3,0,0,0,0,4,0,3,2],"hand":[[],[]],"mates":[12,14]},
+  {"slug":"deep-current","title":"Deep Current","difficulty":"Hard","board":[1,0,-1,0,0,0,-4,0,2,0,0,0,4,0,3,2],"hand":[[],[3]],"mates":[12,20]},
+  {"slug":"whale-in-waiting","title":"Whale in Waiting","difficulty":"Expert","board":[0,0,-4,0,3,0,-3,0,0,0,0,-1,4,1,0,-2],"hand":[[2],[]],"mates":[29,28]},
+];
 const normalOpenings = [
   {"first":{"result":"win","turns":5,"move":"Ga2-b2"},"second":{"result":"loss","turns":29,"opponent":"E*c1","move":"Lb2-c2"}},
   {"first":{"result":"win","turns":3,"move":"Lc3-c2"},"second":{"result":"loss","turns":3,"opponent":"E*b2","move":"La2-a1"}},

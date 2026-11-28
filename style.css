@@ -44,4 +44,6 @@ details summary{font-weight:650;color:var(--sea)}#guides details+details{margin-
 .standard-collection .cardHead,.standard-collection .card small{grid-column:2}
 .standard-collection .card small{align-self:start;font-size:14px}
 .tabs{max-width:100%;flex-wrap:wrap}
+#mixLabel{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px}
+#mixLabel input{accent-color:var(--sea)}
 @media(forced-colors:active){.hint-setting input{appearance:auto}.hint-setting input::after{content:none}}

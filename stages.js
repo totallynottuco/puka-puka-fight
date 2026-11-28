@@ -3,7 +3,7 @@ const stageUI=(()=>{
   const get=id=>document.getElementById(id);
   const glyph=['','👑','🐳','🐬','🐢','🌟'];
   const pieceNames=['','Leader','Whale','Dolphin','Turtle','Gold turtle'];
-  const groups={standard:[],normal:[],challenge:[]};
+  const groups={standard:[],normal:[],challenge:[],original:[]};
   const byId=new Map();
   const wins=new Set();
   const pattern=new Map();
@@ -22,6 +22,16 @@ const stageUI=(()=>{
     const aliases=[...new Set(layout.entries.map(code=>code.split('-')[0]))];
     add({id:'challenge-'+i,group:'challenge',title:'Challenge '+aliases[0],layout,aliases,entries:layout.entries});
   });
+  originalChallenges.forEach(layout=>{
+    add({id:'original-'+layout.slug,group:'original',title:layout.title,layout,entries:[]});
+    get('stage').add(new Option(layout.title,'original-'+layout.slug));
+  });
+  const mix=get('mixChallenges');
+  try{mix.checked=localStorage.getItem('puka-mixed-challenges')==='yes';}catch{}
+  mix.onchange=()=>{
+    try{localStorage.setItem('puka-mixed-challenges',mix.checked?'yes':'no');}catch{}
+    drawCards();
+  };
   function node(tag,text,cls){
     const n=document.createElement(tag);
     if(text)n.textContent=text;
@@ -51,13 +61,13 @@ const stageUI=(()=>{
     get('importNotice').textContent='';
     const list=groups[active.group]||[],index=list.indexOf(active);
     const name=title(active);
-    get('collectionName').textContent={normal:'Normal Tower',challenge:'Challenge',standard:'Online match layout',custom:'Board editor'}[active.group];
+    get('collectionName').textContent={normal:'Normal Tower',challenge:'Challenge',original:'Custom Challenges',standard:'Online match layout',custom:'Board editor'}[active.group];
     get('stageName').textContent=name;
     get('stageMeta').textContent=[size(active),active.group==='normal'?'Stage '+(index+1)+' of '+list.length:
       active.group==='challenge'?'Layout '+(index+1)+' of '+list.length:
-      active.group==='standard'?'Default starting board for online matches':'',won(active)?'✓ Won from this seat':''].filter(Boolean).join(' · ');
+      active.group==='original'?active.layout.difficulty:active.group==='standard'?'Default starting board for online matches':'',won(active)?'✓ Won from this seat':''].filter(Boolean).join(' · ');
     get('prevStage').disabled=index<=0;
-    get('nextStage').disabled=(active.group==='normal' || active.group==='challenge') && index===list.length-1;
+    get('nextStage').disabled=list.length>1 && index===list.length-1;
     const layout=id==='custom' && seat()==='-1'?
       {board:startingPosition.board.slice().reverse().map(v=>-v),hand:startingPosition.hand.slice().reverse()}:active.layout;
     const identity=node('div','','identity');
@@ -105,7 +115,8 @@ const stageUI=(()=>{
   function drawCards(){
     const term=get('findStage').value.toLowerCase().trim();
     const filter=Number(get('sizeFilter').value);
-    get('sizeFilter').hidden=group!=='challenge';
+    const challenge=group==='challenge'||group==='original';
+    get('sizeFilter').hidden=!challenge;
     for(const button of document.querySelectorAll('[data-group]'))button.setAttribute('aria-pressed',button.dataset.group===group);
     const standard=group==='standard';
     get('stageFilters').hidden=standard;
@@ -119,15 +130,18 @@ const stageUI=(()=>{
       get('matches').append(chip);
     }
     const all=groups[group];
-    const show=all.filter(item=>matching(item,term) && [...pattern].every(([square,piece])=>item.layout.board[square]===piece) && (group!=='challenge'||!filter||item.layout.board.length===filter));
+    const matches=item=>matching(item,term) && [...pattern].every(([square,piece])=>item.layout.board[square]===piece) && (!challenge||!filter||item.layout.board.length===filter);
+    const show=all.filter(matches);
     get('progressText').textContent=standard?'':show.length+' of '+all.length+
       ' layouts · '+all.filter(won).length+' won moving '+(seat()==='1'?'first':'second');
     const grid=get('stageCards');grid.replaceChildren();grid.classList.toggle('standard-collection',standard);
     const random=get('randomChallenge');
-    random.hidden=group!=='challenge';
-    random.disabled=!show.length;
+    random.hidden=!challenge;
+    get('mixLabel').hidden=!challenge;
+    const candidates=challenge && mix.checked?[...groups.challenge,...groups.original].filter(matches):show;
+    random.disabled=!candidates.length;
     random.onclick=()=>{
-      const pool=show.length>1?show.filter(item=>item.id!==active.id):show;
+      const pool=candidates.length>1?candidates.filter(item=>item.id!==active.id):candidates;
       if(!pool.length)return;
       const item=pool[Math.floor(Math.random()*pool.length)];
       if(item.id===active.id){get('picker').close();loadOpening();}
@@ -144,7 +158,7 @@ const stageUI=(()=>{
       card.append(head,preview(item.layout.board));
       card.setAttribute('aria-label',(displayId?'Challenge '+displayId:item.title)+', '+size(item)+', Blue reserve '+handText(item.layout.hand[0])+', Orange reserve '+handText(item.layout.hand[1]));
       const aliases=item.aliases?.length>1?' · IDs '+item.aliases.join(', '):'';
-      card.append(node('small',standard?'The default 4 × 3 board for online matches.':size(item)+aliases));
+      card.append(node('small',standard?'The default 4 × 3 board for online matches.':[size(item)+aliases,item.layout.difficulty].filter(Boolean).join(' · ')));
       if(item.id===active.id)card.setAttribute('aria-current','true');
       card.onclick=()=>select(item.id,displayId||'');
       grid.append(card);
@@ -203,5 +217,5 @@ const stageUI=(()=>{
     card.onclick=onSelect;
     return card;
   }
-  return {setActive,recordWin,readWins,scanItems:[...byId.values()],scanChoice,loadScan};
+  return {setActive,recordWin,readWins,scanItems:[...byId.values()].filter(item=>item.group!=='original'),scanChoice,loadScan};
 })();
