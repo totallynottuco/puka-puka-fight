@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puka Puka Fight Simulator</title><meta name="description" content="Practice Puka Puka Fight with perfect-play hints, custom boards, and every Tower and Challenge layout."><meta name="theme-color" content="#173b59"><link rel="stylesheet" href="style.css"></head><body>
+<main>
+<header class="mast"><h1><span aria-hidden="true">◈</span> Puka Puka Fight</h1>
+<nav aria-label="Reference"><button id="guidesBtn">Stage guides</button><button id="rulesBtn">How to play</button></nav></header>
+<div class="stagebar">
+<div><small id="collectionName">Online match layout</small><h2 id="stageName">Standard Opening</h2><span id="stageMeta">4 × 3 · Default starting board for online matches</span></div>
+<div class="switcher"><button id="prevStage" aria-label="Previous stage" title="Previous stage">‹</button>
+<button id="browse" class="primary">Choose stage</button><button id="nextStage" aria-label="Next stage" title="Next stage">›</button></div>
+</div>
+<select hidden id="stage" aria-label="Starting board"><option value="standard">Standard Opening</option><optgroup id="towerStages" label="Normal Tower"></optgroup><optgroup id="smallChallenges" label="Challenge · 4 × 3"></optgroup><optgroup id="largeChallenges" label="Challenge · 4 × 4"></optgroup><option value="custom" hidden disabled>Custom position</option></select>
+<div class="workspace">
+<section class="arena" aria-label="Game board">
+<header class="row"><strong id="status" aria-live="polite"></strong><small id="evaluation" aria-live="polite" title="Mate counts the winning side’s remaining moves under perfect play."></small><small id="turn"></small></header>
+<div id="coach"><p id="advice" aria-live="polite"></p><button id="record" class="primary" hidden>Play suggested move</button><button id="retry" hidden>Retry lookup</button></div><div class="tray" id="orange"></div><div class="board" id="board"></div><div class="tray" id="blue"></div>
+<p id="dropHelp" aria-live="polite"></p>
+<div class="boardTools"><button id="undo">Undo</button><button id="reset">Restart</button><button id="edit">Edit position</button></div>
+</section>
+<aside class="rail"><section class="panel"><h3>Match settings</h3><div class="fields">
+<label>Game mode<select id="mode" aria-label="Game mode"><option value="assist">Track a match</option><option>Local two-player</option><option value="cpu">Perfect CPU</option></select></label>
+<label>Your seat<select id="seat"><option value="1">I move first</option><option value="-1">I move second</option></select></label></div>
+<label class="hint-setting"><span>Hints</span><input id="hints" type="checkbox" role="switch" checked><span class="hint-state" aria-hidden="true"></span></label>
+</section>
+<section class="panel" id="layoutPanel"><h3>Starting layout</h3><div id="layoutDetail"></div><button class="scanLink" data-scan>Identify from screenshot</button><small id="importNotice" role="status"></small><p id="boardInfo" hidden></p><details id="aliases" hidden><summary>Game variant IDs</summary><p id="variantList"></p></details>
+<a id="analysis" target="_blank" rel="noopener">Open tablebase</a></section></aside>
+</div>
+<dialog id="picker" aria-labelledby="pickerTitle"><header class="row"><h2 id="pickerTitle">Choose a stage</h2><button data-close="picker" aria-label="Close stage picker">✕</button></header>
+<div class="pickerTools"><div class="tabs" role="group" aria-label="Stage collection"><button data-group="standard">Standard Opening</button><button data-group="normal">Normal Tower</button><button data-group="challenge">Challenge</button></div>
+<div id="stageFilters" class="row filters"><input id="findStage" type="search" aria-label="Find stage or variant ID" placeholder="Find stage or variant ID">
+<select id="sizeFilter" aria-label="Board size"><option value="0">All sizes</option><option value="12">4 × 3</option><option value="16">4 × 4</option></select></div>
+<button class="scanLink" data-scan>Identify from screenshot</button><details id="pieceMatch"><summary>Identify by pieces</summary>
+<div class="patternRow"><label>Square<select id="matchSquare"></select></label><label>Starting piece<select id="matchPiece"></select></label><button id="addMatch">Match square</button></div>
+<div id="matches"></div></details><small id="progressText" aria-live="polite"></small><small id="progressNotice" role="status"></small></div>
+<div id="stageCards"></div></dialog>
+<dialog id="scanDialog" aria-labelledby="scanTitle"><header class="row"><h2 id="scanTitle">Identify starting board</h2><button data-close="scanDialog" aria-label="Close screenshot import">✕</button></header>
+<p>Paste a screenshot taken before the first move. Include all four columns and every row.</p>
+<div class="scanArea" id="scanArea"><canvas id="scanImage" hidden aria-label="Submitted screenshot"></canvas>
+<div id="scanPrompt"><kbd>Ctrl</kbd> + <kbd>V</kbd><span>or drop an image here</span></div></div>
+<div class="scanActions"><button id="pasteImage" class="primary">Paste image</button><button id="chooseImage">Choose image…</button><button id="captureGame">Import window snapshot…</button><input type="file" id="scanFile" accept="image/*" hidden></div>
+<p id="scanMessage" role="status" aria-live="polite"></p><div id="scanResults"></div>
+</dialog>
+<dialog id="guides" aria-labelledby="guidesTitle"><header class="row"><h2 id="guidesTitle">Stage guides</h2><button data-close="guides" aria-label="Close stage guides">✕</button></header><details id="challengeGuide"><summary>Challenge results · both seats</summary>
+<p>Blue is your team. “Blue mate in 3” means Blue can force a win within three of Blue’s own moves. Select a Challenge to practice the layout.</p>
+<div class="guide-scroll"><table><thead><tr><th>Challenge</th><th>Board</th><th>Blue first</th><th>Blue second</th></tr></thead><tbody id="challengeRows"></tbody></table></div>
+</details><details id="openings"><summary>Normal Tower opening guide · 30 stages</summary>
+<p>Mate counts the winning side’s remaining moves under perfect play. When you go second, ★ marks a strongest Orange opening. Choose an Orange move to see Blue’s best reply and the remaining mate count.</p>
+<div class="guide-scroll"><table><thead><tr><th>Stage</th><th>You move first</th><th>You move second</th></tr></thead><tbody id="openingRows"></tbody></table></div>
+</details></dialog><dialog id="rules" aria-labelledby="rulesTitle"><header class="row"><h2 id="rulesTitle">How to play</h2><button data-close="rules" aria-label="Close rules">✕</button></header><p>Select a piece, then a highlighted platform. Your team is Blue and starts on the left whether you move first or second. Forward is right for Blue and left for Orange. Capture the Leader or reach the opposite edge with a Leader safe from immediate capture.</p><p>Each piece moves one platform. Leaders move in all directions, Whales diagonally, Dolphins horizontally or vertically, and Turtles forward. A Turtle that moves onto the far edge turns Gold and can move in every direction except diagonally backward.</p><p>Captured pieces join your reserve. Select one to place it on any empty platform as your turn. Captured Gold Turtles revert to green, and placing one on the far edge skips promotion. The third occurrence of a position draws the game.</p></dialog><dialog id="editor" aria-labelledby="editTitle">
+<h2 id="editTitle">Edit position</h2>
+<p>Set each platform and both reserves. Applying the position starts a fresh move history.</p>
+<div class="setup-board" id="setupBoard"></div>
+<div class="setup-hands" id="setupHands"></div>
+<label>Next to move <select id="setupTurn"><option value="1">Blue</option><option value="-1">Orange</option></select></label>
+<p id="error" role="status"></p>
+<nav><button id="applySetup">Play from here</button><button id="standardSetup">Load standard opening</button><button id="cancelSetup">Cancel</button></nav>
+</dialog></main><script src="catalog.js"></script><script src="game.js"></script><script src="stages.js"></script><script src="solver-client.js"></script><script src="ui.js"></script><script src="recognition.js"></script><script src="screenshot.js"></script></body></html>
