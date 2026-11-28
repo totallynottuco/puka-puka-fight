@@ -123,6 +123,16 @@ const stageUI=(()=>{
     get('progressText').textContent=standard?'':show.length+' of '+all.length+
       ' layouts · '+all.filter(won).length+' won moving '+(seat()==='1'?'first':'second');
     const grid=get('stageCards');grid.replaceChildren();grid.classList.toggle('standard-collection',standard);
+    const random=get('randomChallenge');
+    random.hidden=group!=='challenge';
+    random.disabled=!show.length;
+    random.onclick=()=>{
+      const pool=show.length>1?show.filter(item=>item.id!==active.id):show;
+      if(!pool.length)return;
+      const item=pool[Math.floor(Math.random()*pool.length)];
+      if(item.id===active.id){get('picker').close();loadOpening();}
+      else select(item.id);
+    };
     for(const item of show){
       const card=node('button','','card'),head=node('span','','cardHead');
       const query=term.replace(/^(challenge|stage)\s*/,'').trim();
